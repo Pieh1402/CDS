@@ -77,6 +77,64 @@ class Forecaster:
             logger.error(f"Error in 3-year forecasting: {str(e)}")
             return self._create_error_forecast(current_year, str(e))
     
+    def forecast_3_years_by_khoa(self, current_year: str, khoa_list: List[str]) -> Dict:
+        """
+        Forecast university data for 3 years for specific departments
+        
+        Args:
+            current_year: Current academic year (e.g., "2024-2025")
+            khoa_list: List of department codes to forecast
+        
+        Returns:
+            Dictionary with forecast results for 3 scenarios for specified departments
+        """
+        try:
+            # Get historical data as DataFrame
+            historical_df = self.repo.get_historical_data()
+            
+            # Convert DataFrame to list of dicts
+            historical_data = historical_df.to_dict('records') if not historical_df.empty else []
+            
+            if not historical_data:
+                logger.warning("No historical data available for forecasting")
+                return self._create_empty_forecast(current_year)
+            
+            # Filter historical data for selected departments
+            filtered_data = [d for d in historical_data if d.get('khoa') in khoa_list]
+            
+            if not filtered_data:
+                logger.warning(f"No historical data available for departments: {khoa_list}")
+                return self._create_empty_forecast(current_year)
+            
+            # Get department information for selected departments
+            department_info = [d for d in self._get_department_info() if d.get('khoa') in khoa_list]
+            
+            # Use Gemini AI for forecasting
+            if self.gemini_available:
+                forecast_result = self.gemini_forecaster.forecast_university_data(
+                    historical_data=filtered_data,
+                    department_info=department_info,
+                    current_year=current_year,
+                    forecast_years=3
+                )
+            else:
+                # Fallback to simple growth method
+                forecast_result = self._fallback_forecast(filtered_data, current_year)
+            
+            # Process forecast results and add khoa list info
+            processed_forecast = self._process_forecast_results(forecast_result, current_year)
+            
+            # Add khoa list to each forecast item
+            for scenario_data in processed_forecast['scenarios'].values():
+                for item in scenario_data:
+                    item['khoa_list'] = khoa_list
+            
+            return processed_forecast
+            
+        except Exception as e:
+            logger.error(f"Error in 3-year forecasting by khoa: {str(e)}")
+            return self._create_error_forecast(current_year, str(e))
+    
     def _get_department_info(self) -> List[Dict]:
         """Get department information for forecasting context"""
         try:

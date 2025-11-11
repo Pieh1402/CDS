@@ -149,8 +149,17 @@ def forecast_3y():
         except Exception as e:
             return jsonify({'error': f'Lỗi validation: {str(e)}'}), 400
         
+        # Check if forecasting for specific departments
+        khoa_list = data.get('khoa_list', None)
+        
         # Generate forecast using Gemini AI
-        result = forecaster.forecast_3_years(input_data.nam_hoc_hien_tai)
+        if khoa_list:
+            result = forecaster.forecast_3_years_by_khoa(
+                input_data.nam_hoc_hien_tai, 
+                khoa_list
+            )
+        else:
+            result = forecaster.forecast_3_years(input_data.nam_hoc_hien_tai)
         
         # Save results to database
         for scenario, scenario_data in result['scenarios'].items():

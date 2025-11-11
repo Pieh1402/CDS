@@ -32,6 +32,7 @@ function setupEventListeners() {
     const exportBtn = document.getElementById('exportBtn');
     const inputByKhoa = document.getElementById('inputByKhoa');
     const addKhoaBtn = document.getElementById('addKhoa');
+    const forecastByKhoa = document.getElementById('forecastByKhoa');
     
     console.log('Setting up event listeners...');
     console.log('Elements found:', {
@@ -39,7 +40,8 @@ function setupEventListeners() {
         forecastBtn: !!forecastBtn,
         exportBtn: !!exportBtn,
         inputByKhoa: !!inputByKhoa,
-        addKhoaBtn: !!addKhoaBtn
+        addKhoaBtn: !!addKhoaBtn,
+        forecastByKhoa: !!forecastByKhoa
     });
     
     if (calculationForm) {
@@ -63,6 +65,12 @@ function setupEventListeners() {
         console.log('✓ Input by khoa checkbox listener added');
     } else {
         console.error('❌ inputByKhoa checkbox not found!');
+    }
+    
+    // Forecast by khoa toggle
+    if (forecastByKhoa) {
+        forecastByKhoa.addEventListener('change', toggleForecastKhoaMode);
+        console.log('✓ Forecast by khoa checkbox listener added');
     }
     
     // Add department button
@@ -135,9 +143,48 @@ async function loadDepartmentList() {
             const departments = await response.json();
             // Store for later use in auto-complete or suggestions
             window.departmentList = departments;
+            
+            // Populate forecast khoa selection
+            populateForecastKhoaList(departments);
         }
     } catch (error) {
         console.error('Error loading departments:', error);
+    }
+}
+
+function populateForecastKhoaList(departments) {
+    const container = document.getElementById('forecastKhoaList');
+    if (!container) return;
+    
+    container.innerHTML = '';
+    
+    departments.forEach(dept => {
+        const div = document.createElement('div');
+        div.className = 'flex items-center';
+        div.innerHTML = `
+            <input type="checkbox" 
+                   id="forecast_khoa_${dept.khoa}" 
+                   value="${dept.khoa}" 
+                   class="forecast-khoa-checkbox mr-2">
+            <label for="forecast_khoa_${dept.khoa}" 
+                   class="text-sm text-gray-700 cursor-pointer">
+                ${dept.ten_khoa} (${dept.khoa})
+            </label>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function toggleForecastKhoaMode() {
+    const isChecked = document.getElementById('forecastByKhoa').checked;
+    const khoaSelection = document.getElementById('forecastKhoaSelection');
+    
+    console.log('Toggle forecast khoa mode:', isChecked);
+    
+    if (isChecked) {
+        khoaSelection.classList.remove('hidden');
+    } else {
+        khoaSelection.classList.add('hidden');
     }
 }
 
@@ -339,10 +386,23 @@ async function handleForecast() {
     const forecastBtn = document.getElementById('forecastBtn');
     const forecastLoader = document.getElementById('forecastLoader');
     const namHoc = document.getElementById('nam_hoc').value;
+    const forecastByKhoa = document.getElementById('forecastByKhoa').checked;
     
     if (!namHoc) {
         showError('Vui lòng nhập năm học hiện tại');
         return;
+    }
+    
+    // Collect selected departments if forecast by khoa is enabled
+    let selectedKhoa = null;
+    if (forecastByKhoa) {
+        const checkboxes = document.querySelectorAll('.forecast-khoa-checkbox:checked');
+        selectedKhoa = Array.from(checkboxes).map(cb => cb.value);
+        
+        if (selectedKhoa.length === 0) {
+            showError('Vui lòng chọn ít nhất một khoa để dự báo');
+            return;
+        }
     }
     
     // Show loading state
@@ -350,20 +410,26 @@ async function handleForecast() {
     forecastBtn.disabled = true;
     
     try {
+        const requestData = {
+            nam_hoc_hien_tai: namHoc
+        };
+        
+        if (selectedKhoa && selectedKhoa.length > 0) {
+            requestData.khoa_list = selectedKhoa;
+        }
+        
         const response = await fetch('/forecast-3y', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({
-                nam_hoc_hien_tai: namHoc
-            })
+            body: JSON.stringify(requestData)
         });
         
         const result = await response.json();
         
         if (response.ok) {
-            displayForecastResults(result);
+            displayForecastResults(result, selectedKhoa);
             hideError();
         } else {
             showError(result.error || 'Lỗi dự báo không xác định');
@@ -377,16 +443,24 @@ async function handleForecast() {
     }
 }
 
-function displayForecastResults(data) {
+function displayForecastResults(data, selectedKhoa) {
     // Show forecast results section
     const forecastDiv = document.getElementById('forecastResults');
     forecastDiv.classList.remove('hidden');
+    
+    // Update title if forecasting specific departments
+    const titleElement = forecastDiv.querySelector('h2');
+    if (selectedKhoa && selectedKhoa.length > 0) {
+        titleElement.textContent = `Kết quả dự báo 3 năm cho ${selectedKhoa.length} khoa`;
+    } else {
+        titleElement.textContent = 'Kết quả dự báo 3 năm';
+    }
     
     // Update forecast charts
     updateForecastCharts(data.scenarios);
     
     // Update forecast table
-    updateForecastTable(data.scenarios);
+    updateForecastTable(data.scenarios, selectedKhoa);
     
     // Scroll to results
     forecastDiv.scrollIntoView({ behavior: 'smooth' });
@@ -504,7 +578,7 @@ function updateForecastCharts(scenarios) {
     });
 }
 
-function updateForecastTable(scenarios) {
+function updateForecastTable(scenarios, selectedKhoa) {
     const tbody = document.getElementById('forecastTable');
     tbody.innerHTML = '';
     
@@ -512,8 +586,18 @@ function updateForecastTable(scenarios) {
     Object.entries(scenarios).forEach(([scenario, data]) => {
         data.forEach(item => {
             const row = document.createElement('tr');
+            
+            // Add department info if available
+            let khoaInfo = '';
+            if (item.khoa_list && item.khoa_list.length > 0) {
+                khoaInfo = `<div class="text-xs text-gray-500 mt-1">${item.khoa_list.join(', ')}</div>`;
+            }
+            
             row.innerHTML = `
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${item.nam_hoc}</td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                    ${item.nam_hoc}
+                    ${khoaInfo}
+                </td>
                 <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                     <span class="px-2 py-1 text-xs font-semibold rounded-full 
                           ${scenario === 'low' ? 'bg-red-100 text-red-800' : 

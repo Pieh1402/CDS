@@ -1,0 +1,26 @@
+nam_hoc,khoa,ten_khoa,tong_sv,lop_lon,lop_nho,si_so_tb_to,si_so_tb_nho,sv_tan_sinh,sv_ra_truong,is_language,is_cntt
+2024-2025,KT,Kế toán,668,12,2,49,37,180,0,0,0	
+2024-2025,BD,Bán dẫn,75,1,1,48,27,0,0,0,0	
+2024-2025,CNKTOT,Công nghệ kỹ thuật ô tô,994,19,3,46,33,350,0,0,0
+2024-2025,CNKTĐĐT,Công nghệ kỹ thuật điện tử,384,7,0,54,0,260,0,0,0
+2024-2025,CNTT,Công nghệ thông tin,2396,45,8,47,28,780,0,0,1	
+2024-2025,DL,Du lịch,833,15,0,55,0,350,0,0,0	
+2024-2025,D,Dược,1569,31,1,49,38,730,0,0,0
+2024-2025,KTVQLXD,Kinh tế và Quản lý xây dựng,203,3,3,50,17,150,0,0,0
+2024-2025,KTVQL,Kinh tế và quản lý,1052,17,5,51,33,400,0,0,0	
+2024-2025,LVQLCCU,Logistics và Quản lý chuỗi cung ứng,808,15,2,49,34,250,0,0,0
+2024-2025,L,Luật,663,12,2,49,37,270,0,0,0	
+2024-2025,MTVTK,Mỹ thuật và Thiết kế,527,10,0,52,0,300,0,0,0
+2024-2025,NNA,Ngôn ngữ Anh,626,0,19,0,32,200,0,1,0	
+2024-2025,NNVVHHQ,Ngôn ngữ và văn hóa Hàn Quốc,1402,10,29,42,33,480,0,1,0
+2024-2025,NNVVHNB,Ngôn ngữ và văn hóa Nhật Bản,146,0,6,0,24,50,0,1,0
+2024-2025,NNVVHTQ,Ngôn ngữ và văn hóa Trung Quốc,3274,20,67,40,36,1350,0,1,0	
+2024-2025,QTKD,Quản trị kinh doanh,2641,49,7,49,25,880,0,0,0	
+2024-2025,TT,Truyền thông,1539,26,3,55,29,540,0,0,0	
+2024-2025,TCNH,Tài chính ngân hàng,560,10,0,55,0,180,0,0,0	
+2024-2025,TLVKHGD,Tâm lý và Khoa học Giáo dục,197,3,0,65,0,120,0,0,0	
+2024-2025,VSVK,Viện SĐH và KHCN,30,0,1,0,30,30,0,0,0
+2024-2025,VCNTC,Viện công nghệ tài chính,64,1,1,50,14,50,0,0,0
+2024-2025,VĐTQT,Viện Đào tạo quốc tế,519,12,0,43,0,519,0,0,0
+2024-2025,Y,Y,736,11,4,53,35,300,0,0,0
+2024-2025,DD,Điều dưỡng,710,11,4,51,35,300,0,0,0
