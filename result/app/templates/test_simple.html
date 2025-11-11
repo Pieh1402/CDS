@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-8">
+    <div class="max-w-2xl mx-auto bg-white rounded-lg shadow-lg p-6">
+        <h1 class="text-2xl font-bold mb-6">Debug: Nhập theo khoa</h1>
+        
+        <!-- Status Display -->
+        <div id="status" class="mb-4 p-3 bg-yellow-100 rounded text-sm font-mono"></div>
+        
+        <!-- Checkbox -->
+        <div class="flex items-center mb-6 p-4 bg-blue-50 rounded">
+            <input type="checkbox" id="inputByKhoa" class="w-4 h-4 mr-3">
+            <label for="inputByKhoa" class="text-sm font-medium text-gray-700 cursor-pointer">
+                Nhập theo khoa
+            </label>
+        </div>
+
+        <!-- Total Input Mode -->
+        <div id="totalInputMode" class="p-4 bg-green-100 rounded mb-4">
+            <h3 class="font-bold mb-2">📊 Nhập tổng trường</h3>
+            <div class="space-y-2">
+                <input type="number" placeholder="Sinh viên ra trường" 
+                       class="w-full px-3 py-2 border rounded">
+                <input type="number" placeholder="Sinh viên tân sinh" 
+                       class="w-full px-3 py-2 border rounded">
+            </div>
+        </div>
+
+        <!-- Department Input Mode -->
+        <div id="khoaInputMode" class="hidden p-4 bg-purple-100 rounded">
+            <h3 class="font-bold mb-2">🏫 Nhập theo khoa</h3>
+            <div id="khoaInputs" class="space-y-3">
+                <div class="border border-gray-300 rounded p-3 bg-white">
+                    <input type="text" placeholder="Mã khoa (VD: CNTT)" 
+                           class="w-full mb-2 px-2 py-1 border rounded">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" placeholder="SV ra trường" 
+                               class="px-2 py-1 border rounded text-sm">
+                        <input type="number" placeholder="SV tân sinh" 
+                               class="px-2 py-1 border rounded text-sm">
+                    </div>
+                </div>
+            </div>
+            <button type="button" id="addKhoa" 
+                    class="mt-3 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">
+                + Thêm khoa
+            </button>
+        </div>
+
+        <!-- Debug Buttons -->
+        <div class="mt-6 space-x-2">
+            <button onclick="showTotal()" class="px-4 py-2 bg-green-600 text-white rounded">
+                Force Show Total
+            </button>
+            <button onclick="showKhoa()" class="px-4 py-2 bg-purple-600 text-white rounded">
+                Force Show Khoa
+            </button>
+            <button onclick="checkElements()" class="px-4 py-2 bg-gray-600 text-white rounded">
+                Check Elements
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const statusDiv = document.getElementById('status');
+        
+        function updateStatus(msg) {
+            const timestamp = new Date().toLocaleTimeString();
+            statusDiv.innerHTML += `[${timestamp}] ${msg}<br>`;
+            console.log(msg);
+        }
+
+        function checkElements() {
+            const checkbox = document.getElementById('inputByKhoa');
+            const totalMode = document.getElementById('totalInputMode');
+            const khoaMode = document.getElementById('khoaInputMode');
+            
+            updateStatus('=== CHECKING ELEMENTS ===');
+            updateStatus(`Checkbox: ${checkbox ? 'EXISTS' : 'NOT FOUND'} (checked: ${checkbox?.checked})`);
+            updateStatus(`TotalMode: ${totalMode ? 'EXISTS' : 'NOT FOUND'}`);
+            updateStatus(`KhoaMode: ${khoaMode ? 'EXISTS' : 'NOT FOUND'}`);
+            updateStatus(`TotalMode classes: ${totalMode?.className}`);
+            updateStatus(`KhoaMode classes: ${khoaMode?.className}`);
+        }
+
+        function showTotal() {
+            const totalMode = document.getElementById('totalInputMode');
+            const khoaMode = document.getElementById('khoaInputMode');
+            totalMode.classList.remove('hidden');
+            khoaMode.classList.add('hidden');
+            updateStatus('✓ Forced show Total mode');
+        }
+
+        function showKhoa() {
+            const totalMode = document.getElementById('totalInputMode');
+            const khoaMode = document.getElementById('khoaInputMode');
+            totalMode.classList.add('hidden');
+            khoaMode.classList.remove('hidden');
+            updateStatus('✓ Forced show Khoa mode');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateStatus('=== PAGE LOADED ===');
+            checkElements();
+            
+            const checkbox = document.getElementById('inputByKhoa');
+            const totalMode = document.getElementById('totalInputMode');
+            const khoaMode = document.getElementById('khoaInputMode');
+            
+            if (!checkbox) {
+                updateStatus('❌ ERROR: Checkbox not found!');
+                return;
+            }
+            
+            updateStatus('✓ Setting up event listener...');
+            
+            checkbox.addEventListener('change', function() {
+                updateStatus(`--- CHECKBOX CHANGED: ${this.checked} ---`);
+                
+                if (this.checked) {
+                    updateStatus('Hiding total mode...');
+                    totalMode.classList.add('hidden');
+                    updateStatus('Showing khoa mode...');
+                    khoaMode.classList.remove('hidden');
+                    updateStatus('✓ Switched to KHOA mode');
+                } else {
+                    updateStatus('Showing total mode...');
+                    totalMode.classList.remove('hidden');
+                    updateStatus('Hiding khoa mode...');
+                    khoaMode.classList.add('hidden');
+                    updateStatus('✓ Switched to TOTAL mode');
+                }
+                
+                checkElements();
+            });
+            
+            updateStatus('✓ Event listener attached successfully');
+            
+            // Add khoa button
+            document.getElementById('addKhoa').addEventListener('click', function() {
+                const container = document.getElementById('khoaInputs');
+                const newDiv = document.createElement('div');
+                newDiv.className = 'border border-gray-300 rounded p-3 bg-white';
+                newDiv.innerHTML = `
+                    <input type="text" placeholder="Mã khoa" class="w-full mb-2 px-2 py-1 border rounded">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="number" placeholder="SV ra trường" class="px-2 py-1 border rounded text-sm">
+                        <input type="number" placeholder="SV tân sinh" class="px-2 py-1 border rounded text-sm">
+                    </div>
+                `;
+                container.appendChild(newDiv);
+                updateStatus('✓ Added new khoa input');
+            });
+        });
+    </script>
+</body>
+</html>
+
+

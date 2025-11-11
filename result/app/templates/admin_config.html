@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cấu hình hệ thống - Admin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-gray-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold">Cấu hình hệ thống</h1>
+                    <p class="text-gray-300 mt-2">Quản lý các tham số tính toán</p>
+                </div>
+                <a href="/" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700">
+                    ← Về trang chính
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-8">
+        {% if error %}
+        <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-red-800">Lỗi</h3>
+                    <div class="mt-2 text-sm text-red-700">
+                        <p>{{ error }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Success Message -->
+        <div id="successMessage" class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6 hidden">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-green-400" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-green-800">Thành công</h3>
+                    <div class="mt-2 text-sm text-green-700">
+                        <p id="successText">Cấu hình đã được cập nhật thành công!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Form -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">Tham số cấu hình</h2>
+            
+            <form id="configForm" class="space-y-6">
+                <!-- Classroom Size Settings -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Sĩ số tối đa phòng to
+                        </label>
+                        <input type="number" name="max_si_so_phong_to" 
+                               value="{{ config.get('max_si_so_phong_to', 60) }}"
+                               min="1" max="100"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Số sinh viên tối đa trong phòng học lớn</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Sĩ số tối đa phòng nhỏ
+                        </label>
+                        <input type="number" name="max_si_so_phong_nho" 
+                               value="{{ config.get('max_si_so_phong_nho', 35) }}"
+                               min="1" max="100"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Số sinh viên tối đa trong phòng học nhỏ</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Sĩ số tối đa khoa ngôn ngữ
+                        </label>
+                        <input type="number" name="max_si_so_language" 
+                               value="{{ config.get('max_si_so_language', 35) }}"
+                               min="1" max="100"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Sĩ số tối đa cho lớp ngôn ngữ</p>
+                    </div>
+                </div>
+
+                <!-- Ratio Settings -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Tỷ lệ lớp lớn mặc định
+                        </label>
+                        <input type="number" name="p_lop_lon_mac_dinh" 
+                               value="{{ config.get('p_lop_lon_mac_dinh', 0.6) }}"
+                               min="0" max="1" step="0.1"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Tỷ lệ lớp lớn khi không có dữ liệu lịch sử (0-1)</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Hệ số sử dụng phòng
+                        </label>
+                        <input type="number" name="utilization" 
+                               value="{{ config.get('utilization', 0.7) }}"
+                               min="0.1" max="1" step="0.1"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Hệ số sử dụng phòng (0.1-1.0)</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Số ca học trong ngày
+                        </label>
+                        <input type="number" name="so_ca_hoc_trong_ngay" 
+                               value="{{ config.get('so_ca_hoc_trong_ngay', 2) }}"
+                               min="1" max="4"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Số ca học trong 1 ngày (1-4)</p>
+                    </div>
+                </div>
+
+                <!-- IT Department Settings -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Tỷ lệ thực hành CNTT
+                        </label>
+                        <input type="number" name="pct_thuc_hanh_cntt" 
+                               value="{{ config.get('pct_thuc_hanh_cntt', 0.5) }}"
+                               min="0" max="1" step="0.1"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Tỷ lệ tiết thực hành cần phòng máy cho khoa CNTT (0-1)</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Tỷ lệ rời bỏ mặc định
+                        </label>
+                        <input type="number" name="default_dropout_rate" 
+                               value="{{ config.get('default_dropout_rate', 0.0) }}"
+                               min="0" max="0.5" step="0.01"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <p class="text-xs text-gray-500 mt-1">Tỷ lệ sinh viên rời bỏ mặc định (0-0.5)</p>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="resetForm()" 
+                            class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        Khôi phục
+                    </button>
+                    <button type="submit" 
+                            class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 flex items-center">
+                        <span class="mr-2">Lưu cấu hình</span>
+                        <div id="saveLoader" class="loader hidden" style="width: 16px; height: 16px; border-width: 2px;"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Data Management -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mt-8">
+            <h2 class="text-xl font-semibold text-gray-800 mb-6">Quản lý dữ liệu</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h3 class="text-lg font-medium text-gray-800 mb-3">Tải dữ liệu mẫu</h3>
+                    <p class="text-sm text-gray-600 mb-4">
+                        Tải dữ liệu mẫu từ file CSV để test hệ thống
+                    </p>
+                    <button type="button" onclick="seedData()"
+                            class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500">
+                        Tải dữ liệu mẫu
+                    </button>
+                </div>
+
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <h3 class="text-lg font-medium text-gray-800 mb-3">Thống kê dữ liệu</h3>
+                    <div class="space-y-2 text-sm">
+                        <p><strong>Số năm dữ liệu:</strong> <span id="statsYears">{{ summary.years_count or 0 }}</span></p>
+                        <p><strong>Số khoa:</strong> <span id="statsKhoa">{{ summary.khoa_count or 0 }}</span></p>
+                        <p><strong>Tổng sinh viên:</strong> <span id="statsStudents">{{ summary.total_students or 0 }}</span></p>
+                    </div>
+                    <button type="button" onclick="refreshStats()"
+                            class="mt-3 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        Làm mới thống kê
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .loader {
+            border: 2px solid #f3f4f6;
+            border-top: 2px solid #3b82f6;
+            border-radius: 50%;
+            width: 16px;
+            height: 16px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+
+    <script>
+        // Save configuration
+        document.getElementById('configForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const saveLoader = document.getElementById('saveLoader');
+            const formData = new FormData(this);
+            const config = {};
+            
+            for (let [key, value] of formData.entries()) {
+                config[key] = value;
+            }
+            
+            saveLoader.classList.remove('hidden');
+            
+            try {
+                const response = await fetch('/admin/config', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(config)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    showSuccess(result.message);
+                } else {
+                    throw new Error(result.error || 'Lỗi không xác định');
+                }
+                
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            } finally {
+                saveLoader.classList.add('hidden');
+            }
+        });
+
+        function showSuccess(message) {
+            const successDiv = document.getElementById('successMessage');
+            const successText = document.getElementById('successText');
+            successText.textContent = message;
+            successDiv.classList.remove('hidden');
+            
+            setTimeout(() => {
+                successDiv.classList.add('hidden');
+            }, 3000);
+        }
+
+        function resetForm() {
+            if (confirm('Bạn có chắc muốn khôi phục các giá trị mặc định?')) {
+                location.reload();
+            }
+        }
+
+        async function seedData() {
+            if (!confirm('Bạn có chắc muốn tải dữ liệu mẫu? Điều này sẽ thay thế dữ liệu hiện tại.')) {
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/seed-data', {
+                    method: 'POST'
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    alert('Đã tải dữ liệu mẫu thành công!');
+                    refreshStats();
+                } else {
+                    throw new Error(result.error || 'Lỗi không xác định');
+                }
+                
+            } catch (error) {
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        async function refreshStats() {
+            try {
+                const response = await fetch('/api/historical-summary');
+                const result = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('statsYears').textContent = result.years_count || 0;
+                    document.getElementById('statsKhoa').textContent = result.khoa_count || 0;
+                    document.getElementById('statsStudents').textContent = result.total_students || 0;
+                } else {
+                    throw new Error(result.error || 'Lỗi không xác định');
+                }
+            } catch (error) {
+                console.error('Lỗi làm mới thống kê:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

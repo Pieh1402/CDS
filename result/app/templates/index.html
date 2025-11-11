@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ thống Tính toán Phòng học - Trường Đại học</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .loader {
+            border: 3px solid #f3f4f6;
+            border-top: 3px solid #f37320;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .bg-primary { background-color: #00358f; }
+        .bg-secondary { background-color: #f37320; }
+        .text-primary { color: #00358f; }
+        .text-secondary { color: #f37320; }
+        .border-primary { border-color: #00358f; }
+        .border-secondary { border-color: #f37320; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <!-- Header -->
+    <header class="bg-secondary text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <h1 class="text-3xl font-bold">Hệ thống Tính toán Phòng học</h1>
+            <p class="text-blue-100 mt-2">Dự báo số lượng phòng học cần thiết cho trường đại học</p>
+        </div>
+    </header>
+ 
+    <div class="container mx-auto px-4 py-8">
+        <!-- Statistics Cards -->
+        <div class="mb-8 grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-blue-100 rounded-full p-3">
+                        <svg class="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Tổng sinh viên</p>
+                        <p class="text-2xl font-semibold text-gray-900" id="total-students">{{ summary.total_students or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-green-100 rounded-full p-3">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Số khoa</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ summary.khoa_count or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-yellow-100 rounded-full p-3">
+                        <svg class="w-6 h-6 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Năm dữ liệu</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ summary.years_count or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="bg-purple-100 rounded-full p-3">
+                        <svg class="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 00-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Dữ liệu từ</p>
+                        <p class="text-lg font-semibold text-gray-900">{{ summary.earliest_year or 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Input Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-800 mb-6">Nhập dữ liệu tính toán</h2>
+                    
+                    <form id="calculationForm" class="space-y-4">
+                        <!-- Academic Year -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Năm học</label>
+                            <input type="text" id="nam_hoc" name="nam_hoc" placeholder="2025-2026" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+
+                        <!-- Input Mode Toggle -->
+                        <div class="flex items-center">
+                            <input type="checkbox" id="inputByKhoa" class="mr-2">
+                            <label for="inputByKhoa" class="text-sm font-medium text-gray-700">Nhập theo khoa</label>
+                        </div>
+
+                        <!-- Total Input Mode -->
+                        <div id="totalInputMode" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sinh viên ra trường</label>
+                                <input type="number" id="sv_ra_truong" name="sv_ra_truong" min="0" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Sinh viên tân sinh</label>
+                                <input type="number" id="sv_tan_sinh" name="sv_tan_sinh" min="0" 
+                                       class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            </div>
+                        </div>
+
+                        <!-- Department Input Mode -->
+                        <div id="khoaInputMode" class="hidden">
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-sm font-medium text-gray-700">Nhập theo khoa</h3>
+                                    <button type="button" id="addKhoa" class="text-blue-600 hover:text-blue-800 text-sm">+ Thêm khoa</button>
+                                </div>
+                                <div id="khoaInputs" class="space-y-3">
+                                    <!-- Dynamic inputs will be added here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Calculate Button -->
+                        <button type="submit" id="calculateBtn" 
+                                class="w-full bg-primary text-white py-2 px-4 rounded-md hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-primary flex items-center justify-center">
+                            <span class="mr-2">Tính toán năm nay</span>
+                            <div id="calculateLoader" class="loader hidden"></div>
+                        </button>
+                    </form>
+
+                    <!-- Forecast Section -->
+                    <div class="mt-8 pt-6 border-t border-gray-200">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">Dự báo 3 năm tới</h3>
+                        
+                        <div class="space-y-4">
+
+                            <button type="button" id="forecastBtn" 
+                                    class="w-full bg-secondary text-white py-2 px-4 rounded-md hover:bg-orange-700 focus:outline-none focus:ring-2 focus:ring-secondary flex items-center justify-center">
+                                <span class="mr-2">Dự báo 3 năm</span>
+                                <div id="forecastLoader" class="loader hidden"></div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Display -->
+            <div class="lg:col-span-2">
+                <div class="space-y-6">
+                    <!-- Current Year Results -->
+                    <div id="currentResults" class="bg-white rounded-lg shadow-lg p-6 hidden">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Kết quả tính toán năm nay</h2>
+                        
+                        <!-- Summary Cards -->
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+                            <div class="bg-blue-50 rounded-lg p-4 text-center">
+                                <p class="text-sm text-gray-600">Tổng SV</p>
+                                <p class="text-2xl font-bold text-primary" id="result-total-sv">0</p>
+                            </div>
+                            <div class="bg-orange-50 rounded-lg p-4 text-center">
+                                <p class="text-sm text-gray-600">Phòng máy</p>
+                                <p class="text-2xl font-bold text-secondary" id="result-phong-may">0</p>
+                            </div>
+                            <div class="bg-blue-50 rounded-lg p-4 text-center">
+                                <p class="text-sm text-gray-600">Phòng to</p>
+                                <p class="text-2xl font-bold text-primary" id="result-phong-to">0</p>
+                            </div>
+                            <div class="bg-orange-50 rounded-lg p-4 text-center">
+                                <p class="text-sm text-gray-600">Phòng nhỏ</p>
+                                <p class="text-2xl font-bold text-secondary" id="result-phong-nho">0</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-4 text-center">
+                                <p class="text-sm text-gray-600">Tổng phòng</p>
+                                <p class="text-2xl font-bold text-gray-800" id="result-tong-phong">0</p>
+                            </div>
+                        </div>
+
+                        <!-- Department Details -->
+                        <div class="mb-6">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-3">Chi tiết theo khoa</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Khoa</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sinh viên</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng máy</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng to</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng nhỏ</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tổng phòng</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phân bổ ca học</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="khoaDetailsTable" class="bg-white divide-y divide-gray-200">
+                                        <!-- Dynamic content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Current Year Chart -->
+                        <div>
+                            <h3 class="text-lg font-semibold text-gray-700 mb-3">Biểu đồ phòng học theo khoa</h3>
+                            <canvas id="currentChart" width="400" height="200"></canvas>
+                        </div>
+
+                        <!-- Shift Summary -->
+                        <div class="mt-8">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-4">Tổng hợp theo ca học</h3>
+                            
+                            <!-- Shift Summary Cards -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                                <!-- Ca 1 -->
+                                <div class="bg-blue-50 rounded-lg p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-primary rounded-full p-3 mr-4">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                                            </svg>
+                                        </div>
+                                        <h4 class="text-lg font-semibold text-primary">Ca 1 (Sáng)</h4>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng máy:</span>
+                                            <span class="font-semibold text-secondary" id="ca1-phong-may">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng to:</span>
+                                            <span class="font-semibold text-primary" id="ca1-phong-to">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng nhỏ:</span>
+                                            <span class="font-semibold text-secondary" id="ca1-phong-nho">0</span>
+                                        </div>
+                                        <div class="flex justify-between border-t pt-2">
+                                            <span class="text-sm font-medium text-gray-700">Tổng phòng:</span>
+                                            <span class="font-bold text-primary" id="ca1-tong-phong">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Sinh viên:</span>
+                                            <span class="font-semibold text-primary" id="ca1-so-sv">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Ca 2 -->
+                                <div class="bg-orange-50 rounded-lg p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-secondary rounded-full p-3 mr-4">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                                            </svg>
+                                        </div>
+                                        <h4 class="text-lg font-semibold text-secondary">Ca 2 (Chiều)</h4>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng máy:</span>
+                                            <span class="font-semibold text-secondary" id="ca2-phong-may">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng to:</span>
+                                            <span class="font-semibold text-primary" id="ca2-phong-to">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng nhỏ:</span>
+                                            <span class="font-semibold text-secondary" id="ca2-phong-nho">0</span>
+                                        </div>
+                                        <div class="flex justify-between border-t pt-2">
+                                            <span class="text-sm font-medium text-gray-700">Tổng phòng:</span>
+                                            <span class="font-bold text-primary" id="ca2-tong-phong">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Sinh viên:</span>
+                                            <span class="font-semibold text-primary" id="ca2-so-sv">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Tổng cộng -->
+                                <div class="bg-gray-50 rounded-lg p-6">
+                                    <div class="flex items-center mb-4">
+                                        <div class="bg-gray-800 rounded-full p-3 mr-4">
+                                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 00-2 2h-2a2 2 0 01-2-2z"></path>
+                                            </svg>
+                                        </div>
+                                        <h4 class="text-lg font-semibold text-gray-800">Tổng cộng</h4>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng máy:</span>
+                                            <span class="font-semibold text-secondary" id="total-phong-may">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng to:</span>
+                                            <span class="font-semibold text-primary" id="total-phong-to">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Phòng nhỏ:</span>
+                                            <span class="font-semibold text-secondary" id="total-phong-nho">0</span>
+                                        </div>
+                                        <div class="flex justify-between border-t pt-2">
+                                            <span class="text-sm font-medium text-gray-700">Tổng phòng:</span>
+                                            <span class="font-bold text-primary" id="total-tong-phong">0</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span class="text-sm text-gray-600">Sinh viên:</span>
+                                            <span class="font-semibold text-primary" id="total-so-sv">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Shift Chart -->
+                            <div class="bg-white rounded-lg p-6">
+                                <h4 class="text-lg font-semibold text-gray-700 mb-4">Biểu đồ phân bổ phòng theo ca học</h4>
+                                <canvas id="shiftChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Forecast Results -->
+                    <div id="forecastResults" class="bg-white rounded-lg shadow-lg p-6 hidden">
+                        <h2 class="text-xl font-semibold text-gray-800 mb-4">Kết quả dự báo 3 năm</h2>
+                        
+                        <!-- Forecast Charts -->
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-700 mb-3">Dự báo sinh viên theo năm</h3>
+                                <canvas id="forecastStudentChart" width="400" height="300"></canvas>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-semibold text-gray-700 mb-3">Dự báo phòng học theo năm</h3>
+                                <canvas id="forecastRoomChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Forecast Table -->
+                        <div class="mt-6">
+                            <h3 class="text-lg font-semibold text-gray-700 mb-3">Bảng dự báo chi tiết</h3>
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Năm học</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Kịch bản</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sinh viên</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng máy</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng to</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Phòng nhỏ</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tổng phòng</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="forecastTable" class="bg-white divide-y divide-gray-200">
+                                        <!-- Dynamic content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Error Display -->
+                    <div id="errorDisplay" class="bg-red-50 border border-red-200 rounded-lg p-4 hidden">
+                        <div class="flex">
+                            <div class="flex-shrink-0">
+                                <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                                </svg>
+                            </div>
+                            <div class="ml-3">
+                                <h3 class="text-sm font-medium text-red-800">Có lỗi xảy ra</h3>
+                                <div class="mt-2 text-sm text-red-700">
+                                    <p id="errorMessage"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Links -->
+    <div class="fixed bottom-4 right-4 space-y-2">
+        <a href="/historical-data" class="bg-primary text-white px-4 py-2 rounded-full text-sm hover:bg-blue-800 shadow-lg block">
+            📊 Dữ liệu Lịch sử
+        </a>
+        <a href="/admin/config" class="bg-secondary text-white px-4 py-2 rounded-full text-sm hover:bg-orange-700 shadow-lg block">
+            ⚙️ Admin
+        </a>
+    </div>
+
+    <script src="{{ url_for('static', filename='main.js') }}?v={{ range(1, 10000) | random }}"></script>
+</body>
+</html>
+
